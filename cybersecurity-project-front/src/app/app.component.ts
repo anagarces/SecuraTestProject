@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { AuthService } from './services/auth.service';
 import { Router } from '@angular/router';
-import {jwtDecode} from 'jwt-decode';
+import { jwtDecode } from 'jwt-decode';
 
 @Component({
   selector: 'app-root',
@@ -10,39 +10,39 @@ import {jwtDecode} from 'jwt-decode';
 })
 export class AppComponent {
   title = 'cybersecurity-project';
+  
   adminMenuOpen = false;
-isLoggingOut = false;
-   constructor(public authService: AuthService, private router: Router) {
+  isLoggingOut = false;
+
+  constructor(
+    public authService: AuthService,
+    private router: Router
+  ) {
     (window as any).jwtDecode = jwtDecode;
-}
- 
+  }
 
+  logout(): void {
 
+    this.isLoggingOut = true;
 
-logout(): void {
-  this.isLoggingOut = true;
+    // pequeña animación visual antes de cerrar sesión
+    setTimeout(() => {
 
-  // Animación / sensación de proceso
-  setTimeout(() => {
+      // Limpia sesión
+      this.authService.logout(() => {
 
-    // Marcamos salida para mostrar mensaje al volver a login
-    localStorage.setItem('logout_msg', 'true');
+        // apagamos el spinner
+        this.isLoggingOut = false;
 
-    this.authService.logout(); // limpia token y rol
+        // navegamos al login
+        this.router.navigate(['/login']);
 
-    this.router.navigate(['/login']);
+      });
 
-    // opcional si quieres quitar el loader después
-    // setTimeout(() => this.isLoggingOut = false, 300);
+    }, 600);
+  }
 
-  }, 900); // duración del efecto visual
-}
-
-
-
-toggleAdminMenu() {
-  this.adminMenuOpen = !this.adminMenuOpen;
-}
-
-
+  toggleAdminMenu() {
+    this.adminMenuOpen = !this.adminMenuOpen;
+  }
 }
